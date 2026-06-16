@@ -16,6 +16,14 @@ interface Category {
   subcategories?: Category[];
 }
 
+// Helper για να αφαιρούμε τους τόνους και στο Mobile
+const removeGreekAccents = (str: string) => {
+  return str
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+};
+
 export default function MobileNavbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -32,7 +40,7 @@ export default function MobileNavbar() {
   const { cart, subtotal, removeFromCart, updateQuantity } = useCart();
   const router = useRouter();
 
-  // AJAX Logic για τα Suggestions
+  // AJAX Logic για τα Suggestions (Ενημερωμένο με searchKeywords και αφαίρεση τόνων)
   useEffect(() => {
     const fetchSuggestions = async () => {
       if (searchQuery.trim().length < 2) {
@@ -40,12 +48,26 @@ export default function MobileNavbar() {
         return;
       }
       setIsLoading(true);
+      
       const term = searchQuery.toLowerCase();
-      const query = `*[_type == "product" && (name match $term || sku match $term || slug.current match $term)][0...4] {
+      const cleanTerm = removeGreekAccents(searchQuery);
+      
+      // ΔΙΟΡΘΩΣΗ: Προσθήκη searchKeywords και cleanTerm στο query
+      const query = `*[_type == "product" && (
+        name match $term || name match $cleanTerm || 
+        sku match $term || sku match $cleanTerm || 
+        searchKeywords match $term || searchKeywords match $cleanTerm ||
+        slug.current match $term
+      )][0...4] {
         _id, name, "slug": slug.current, "imageUrl": mainImage.asset->url, price
       }`;
+      
       try {
-        const data = await client.fetch(query, { term: `*${term}*` });
+        // Προσθήκη των σωστών παραμέτρων με αστεράκια για partial search
+        const data = await client.fetch(query, { 
+          term: `*${term}*`,
+          cleanTerm: `*${cleanTerm}*`
+        });
         setSuggestions(data);
       } catch (err) {
         console.error(err);
@@ -239,7 +261,6 @@ export default function MobileNavbar() {
           <div className={styles.cartFooter}>
             <div className={styles.totalRow}>
               <span>ΣΥΝΟΛΟ:</span>
-              {/* ΔΙΟΡΘΩΣΗ: Χρήση subtotal */}
               <span>{subtotal.toFixed(2).replace('.', ',')} €</span>
             </div>
             <p style={{ fontSize: '11px', color: '#888', textAlign: 'center', marginBottom: '10px' }}>

@@ -7,6 +7,14 @@ import { client } from '@/sanity/lib/client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
+// Helper για να αφαιρούμε τους τόνους και να συγκρίνουμε άτονες εκδοχές
+const removeGreekAccents = (str: string) => {
+  return str
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+};
+
 export default function Header() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -42,8 +50,15 @@ export default function Header() {
 
       setIsLoading(true);
       const term = searchQuery.toLowerCase();
+      const cleanTerm = removeGreekAccents(searchQuery);
       
-      const query = `*[_type == "product" && (name match $term || sku match $term || slug.current match $term)][0...5] {
+      // ΔΙΟΡΘΩΣΗ: Το query πλέον ελέγχει ΚΑΙ το σωστό πεδίο searchKeywords του Sanity
+      const query = `*[_type == "product" && (
+        name match $term || name match $cleanTerm || 
+        sku match $term || sku match $cleanTerm || 
+        searchKeywords match $term || searchKeywords match $cleanTerm ||
+        slug.current match $term
+      )][0...5] {
         _id,
         name,
         "slug": slug.current,
@@ -52,7 +67,11 @@ export default function Header() {
       }`;
 
       try {
-        const data = await client.fetch(query, { term: `*${term}*` });
+        // Περνάμε και τις δύο παραμέτρους με wildcards (*...*) για live partial matching
+        const data = await client.fetch(query, { 
+          term: `*${term}*`,
+          cleanTerm: `*${cleanTerm}*`
+        });
         setSuggestions(data);
         setShowSuggestions(true);
       } catch (err) {
@@ -198,7 +217,6 @@ export default function Header() {
           <div className={styles.cartFooter}>
             <div className={styles.totalRow}>
               <span>ΣΥΝΟΛΟ:</span>
-              {/* ΑΛΛΑΓΗ ΕΔΩ: Χρήση subtotal αντί για totalPrice */}
               <span>{subtotal.toFixed(2).replace('.', ',')} €</span>
             </div>
             <p className={styles.shippingNotice} style={{ fontSize: '12px', color: '#666', marginBottom: '10px' }}>
