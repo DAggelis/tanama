@@ -12,6 +12,12 @@ export const category = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'titleEn',
+      title: 'Τίτλος Κατηγορίας (English)',
+      type: 'string',
+      description: 'Για την αγγλική έκδοση. Αν μείνει κενό, εμφανίζεται ο ελληνικός τίτλος.',
+    }),
+    defineField({
       name: 'slug',
       title: 'Slug (URL)',
       type: 'slug',
@@ -33,6 +39,13 @@ export const category = defineType({
       type: 'reference',
       to: [{ type: 'category' }],
       description: 'Επιλέξτε αν αυτή η κατηγορία ανήκει σε μια άλλη',
+    }),
+    defineField({
+      name: 'translateRequestedAt',
+      title: 'Αίτημα μετάφρασης',
+      type: 'datetime',
+      hidden: true,
+      readOnly: true,
     }),
   ],
 })

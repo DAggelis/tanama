@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# T'ÁNAMA eshop
 
-## Getting Started
+Next.js 16 + Sanity + Stripe + Resend (email παραγγελιών) + Brevo (newsletter). Το Studio βρίσκεται στο `/studio`.
 
-First, run the development server:
+## Εγκατάσταση
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Μεταβλητές `.env.local`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Οι μεταβλητές που υπήρχαν ήδη μένουν ίδιες:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Μεταβλητή | Τι είναι |
+|---|---|
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | (υπάρχει ήδη) |
+| `NEXT_PUBLIC_SANITY_DATASET` | (υπάρχει ήδη) |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | (υπάρχει ήδη) |
+| `STRIPE_SECRET_KEY` | (υπάρχει ήδη) |
+| `BREVO_API_KEY` | (υπάρχει ήδη) Μόνο για το newsletter |
 
-## Learn More
+Νέες:
 
-To learn more about Next.js, take a look at the following resources:
+| Μεταβλητή | Τι είναι | Πού τη βρίσκω |
+|---|---|---|
+| `SANITY_API_WRITE_TOKEN` | **Υποχρεωτική.** Για να γράφονται οι παραγγελίες στο Sanity | sanity.io/manage → project → API → Tokens → Add API token → δικαίωμα **Editor** |
+| `STRIPE_WEBHOOK_SECRET` | **Συνιστάται έντονα.** Το Stripe ειδοποιεί το site για κάθε πληρωμή, ακόμη κι αν ο πελάτης κλείσει τη σελίδα πριν την επιβεβαίωση | Stripe → Developers → Webhooks → Add endpoint `https://tanama.gr/api/stripe-webhook`, event `payment_intent.succeeded` → «Signing secret» (`whsec_...`) |
+| `RESEND_API_KEY` | **Υποχρεωτική.** Email παραγγελιών και επαναφοράς κωδικού | resend.com → API Keys → Create API Key |
+| `RESEND_FROM` | Αποστολέας, π.χ. `T'ÁNAMA <orders@tanama.gr>`. **Χωρίς αυτό φτάνουν μόνο οι ειδοποιήσεις σε σένα**: ούτε επιβεβαίωση στον πελάτη, ούτε email επαναφοράς κωδικού | Πρώτα resend.com → Domains → Add domain `tanama.gr` και πρόσθεσε τις εγγραφές DNS που δείχνει |
+| `ORDER_NOTIFY_EMAIL` | Πού έρχεται η ειδοποίηση νέας παραγγελίας (προεπιλογή: tonamagr@gmail.com). Μέχρι να επιβεβαιωθεί το domain, πρέπει να είναι το email με το οποίο έφτιαξες τον λογαριασμό Resend | Μπορεί να αλλάξει και από το Studio → Ρυθμίσεις |
+| `BREVO_LIST_ID` | Προαιρετικό: λίστα Brevo για τους συνδρομητές του newsletter | Brevo → Contacts → Lists (ο αριθμός ID) |
+| `NEXT_PUBLIC_SITE_URL` | Προαιρετικό (προεπιλογή: https://tanama.gr) | Για sitemap, SEO και τα link των email |
+| `AUTH_SECRET` | Συνιστάται: μυστικό για τις συνδέσεις πελατών (τουλάχιστον 32 τυχαίοι χαρακτήρες). Αν λείπει, παράγεται από το `SANITY_API_WRITE_TOKEN` | Τερματικό: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Οι ίδιες μεταβλητές μπαίνουν και στο Vercel → Project → Settings → Environment Variables.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Μία φορά μετά την πρώτη εγκατάσταση
 
-## Deploy on Vercel
+```bash
+npm run seed:shipping
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Δημιουργεί στο Studio τις «Ζώνες Αποστολής» και τις «Ρυθμίσεις Καταστήματος», με τις τιμές που έβλεπαν οι πελάτες στο παλιό ταμείο. Αν δεν το τρέξεις, το site χρησιμοποιεί αυτές τις ίδιες τιμές από τον κώδικα. Ό,τι υπάρχει ήδη στο Sanity δεν αλλάζει.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Αγγλικά
+
+Η ελληνική έκδοση είναι στο `tanama.gr/...` και η αγγλική στο `tanama.gr/en/...`, με επιλογή ΕΛ | EN στο header και στο μενού του κινητού.
+- Τα κείμενα του site βρίσκονται στα `messages/el.json` και `messages/en.json`.
+- Στο Studio υπάρχουν προαιρετικά πεδία «(English)» σε προϊόντα (όνομα, σύντομη & κύρια περιγραφή, τίτλος παραλλαγής), κατηγορίες και ρυθμίσεις. Όπου μείνουν κενά, η αγγλική σελίδα δείχνει τα ελληνικά.
+- Τα email προς τον πελάτη στέλνονται στη γλώσσα που αγόρασε. Το email προς εσένα είναι πάντα στα ελληνικά.
+
+### Μεταφράσεις προϊόντων
+
+Το αρχείο `translations/translations-en.json` έχει έτοιμα τα αγγλικά για όλα τα προϊόντα και τις κατηγορίες.
+- `npm run translations`: δείχνει τι θα γραφτεί, χωρίς να αλλάξει τίποτα.
+- `npm run translations -- --apply`: γράφει τα αγγλικά. Συμπληρώνει μόνο κενά αγγλικά πεδία και δεν αγγίζει τα ελληνικά.
+- `npm run translations -- --fix-greek`: προσθέτει διορθώσεις σε λάθη των ελληνικών κειμένων. Πρώτα τα δείχνεις, και γράφονται μόνο αν προσθέσεις και το `--apply`.
+
+### Κουμπί μετάφρασης (DeepL) για νέα προϊόντα
+
+Στο Studio, σε κάθε προϊόν και κατηγορία: μενού **⌄ δίπλα στο Publish → «Μετάφραση στα αγγλικά (DeepL)»**.
+- Συμπληρώνει μόνο τα κενά αγγλικά πεδία στο πρόχειρο. Τα ελέγχεις και πατάς Publish.
+- Τα ονόματα της μορφής «Άγιος Χ - τύπος» μεταφράζονται χωρίς DeepL, ίδια με τον υπόλοιπο κατάλογο.
+- Γλωσσάριο: Studio → Ρυθμίσεις Καταστήματος → «Γλωσσάριο μετάφρασης». Εκεί προσθέτεις νέους όρους (π.χ. νέο Άγιο).
+- Μεταβλητή `DEEPL_API_KEY` (deepl.com → Account → API Keys). Το δωρεάν κλειδί τελειώνει σε `:fx`.
+
+## Λογαριασμοί πελατών
+
+Προαιρετικοί: η αγορά χωρίς λογαριασμό συνεχίζει να δουλεύει.
+- Σελίδα `/account`: σύνδεση, εγγραφή, «Ξεχάσατε τον κωδικό;», οι παραγγελίες μου (με κατάσταση και αριθμό αποστολής), στοιχεία αποστολής, αλλαγή κωδικού.
+- Στο ταμείο τα στοιχεία συμπληρώνονται αυτόματα και η παραγγελία μπαίνει στον λογαριασμό.
+- Στο Studio → «Πελάτες» βλέπεις τους λογαριασμούς. Με «Απενεργοποιημένος» ο πελάτης αποσυνδέεται αμέσως.
+- Οι κωδικοί αποθηκεύονται μόνο κρυπτογραφημένοι (scrypt). Πελάτες και παραγγελίες έχουν id με τελεία (`customers.…`, `orders.…`), οπότε δεν διαβάζονται χωρίς token ακόμη κι αν το dataset είναι δημόσιο.
+
+## Πώς λειτουργεί μια παραγγελία
+
+1. Ο πελάτης πατά «Πληρωμή». Ο server υπολογίζει τιμές και μεταφορικά από το Sanity (ποτέ από τον browser). Γράφει την παραγγελία ως «Αναμονή πληρωμής» και ανοίγει πληρωμή στο Stripe.
+2. Μόλις περάσει η πληρωμή, το webhook του Stripe (ή η σελίδα `/success`, όποιο έρθει πρώτο) την αλλάζει σε «Σε επεξεργασία». Στέλνει επίσης email σε εσένα και στον πελάτη, μία φορά μόνο.
+3. Στο Studio → «Παραγγελίες» βλέπεις τις πληρωμένες. Οι εγκαταλελειμμένες πληρωμές είναι χωριστά, στο «Μη ολοκληρωμένες πληρωμές», και μπορούν να σβηστούν.
+
+## Εντολές
+
+- `npm run dev`: τοπικά
+- `npm run build`: build (σταματά αν υπάρχει λάθος TypeScript)
+- `npm run lint` / `npm run typecheck`: έλεγχοι κώδικα

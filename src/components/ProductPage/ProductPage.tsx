@@ -1,81 +1,58 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import { Minus, Plus, ShoppingCart } from 'lucide-react';
-import { PortableText } from '@portabletext/react';
-import styles from './ProductPage.module.css';
-import { useCart } from '@/context/CartContext'; 
+import { useState } from "react";
+import { Minus, Plus, ShoppingCart } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { PortableText, type PortableTextComponents } from "@portabletext/react";
+import type { PortableTextBlock } from "@portabletext/types";
+import styles from "./ProductPage.module.css";
+import { openCartDrawer, useCart } from "@/context/CartContext";
+import { eur, priceRange, sized } from "@/lib/format";
+import { canPurchase, hasVariants, toCartItem, unitPrice } from "@/lib/product";
+import type { ProductDetail } from "@/lib/types";
 
-const ptComponents = {
+const ptComponents: PortableTextComponents = {
   block: {
-    h1: ({children}: any) => <h1 className={styles.descH1}>{children}</h1>,
-    h2: ({children}: any) => <h2 className={styles.descH2}>{children}</h2>,
-    h3: ({children}: any) => <h3 className={styles.descH3}>{children}</h3>,
-    normal: ({children}: any) => <p className={styles.descText}>{children}</p>,
+    h1: ({ children }) => <h2 className={styles.descH1}>{children}</h2>,
+    h2: ({ children }) => <h2 className={styles.descH2}>{children}</h2>,
+    h3: ({ children }) => <h3 className={styles.descH3}>{children}</h3>,
+    normal: ({ children }) => <p className={styles.descText}>{children}</p>,
   },
 };
 
-export default function ProductPage({ initialProduct }: { initialProduct: any }) {
-  const product = initialProduct;
-  const { addToCart } = useCart(); 
-  
-  const [activeTab, setActiveTab] = useState<'description' | 'specs'>('description');
+export default function ProductPage({ product }: { product: ProductDetail }) {
+  const { addToCart } = useCart();
+  const t = useTranslations("Product");
+  const tc = useTranslations("Common");
+  const variants = (product.variants || []).filter(Boolean);
+
+  const [activeTab, setActiveTab] = useState<"description" | "specs">("description");
   const [quantity, setQuantity] = useState(1);
-  const [selectedVariantIndex, setSelectedVariantIndex] = useState<number | null>(null);
-  const [activeImg, setActiveImg] = useState("");
+  const [variantIndex, setVariantIndex] = useState<number | null>(null);
+  const [activeImg, setActiveImg] = useState<string | null>(product.imageUrl || null);
 
-  useEffect(() => {
-    if (product?.imageUrl) {
-      setActiveImg(product.imageUrl);
-    }
-  }, [product]);
+  const selectedVariant = variantIndex !== null ? variants[variantIndex] ?? null : null;
+  const images = [product.imageUrl, ...(product.gallery || [])].filter((x): x is string => Boolean(x));
+  const currentSku = selectedVariant?.variantSku || product.sku;
+  const purchasable = canPurchase(product, selectedVariant);
+  const noPriceAtAll = !priceRange(product.price, variants);
 
-  const selectedVariant = selectedVariantIndex !== null ? product.variants[selectedVariantIndex] : null;
+  const priceText = selectedVariant
+    ? unitPrice(product, selectedVariant) > 0
+      ? eur(unitPrice(product, selectedVariant))
+      : tc("onRequest")
+    : priceRange(product.price, variants) || tc("onRequest");
 
-  const renderPriceDisplay = () => {
-    if (selectedVariant) {
-      return `${selectedVariant.variantPrice.toFixed(2).replace('.', ',')} €`;
-    }
-
-    const basePrice = product?.price || 0;
-    const variants = (product?.variants || []).filter((v: any) => v != null && v.variantPrice > 0);
-    const allValidPrices = [basePrice, ...variants.map((v: any) => v.variantPrice)].filter(p => p > 0);
-
-    if (allValidPrices.length === 0) return "Μη διαθέσιμο";
-
-    const minPrice = Math.min(...allValidPrices);
-    const maxPrice = Math.max(...allValidPrices);
-
-    if (minPrice === maxPrice) {
-      return `${minPrice.toFixed(2).replace('.', ',')} €`;
-    }
-
-    return `${minPrice.toFixed(2).replace('.', ',')} € - ${maxPrice.toFixed(2).replace('.', ',')} €`;
+  const handleVariantChange = (idx: number) => {
+    setVariantIndex(idx);
+    const img = variants[idx]?.variantImageUrl;
+    if (img) setActiveImg(img);
   };
 
-  const currentPrice = selectedVariant ? selectedVariant.variantPrice : product.price;
-  const currentSku = selectedVariant ? selectedVariant.variantSku : product.sku;
-
-  const hasVariants = product.variants && product.variants.length > 0;
-  const isAddToCartDisabled = hasVariants && selectedVariantIndex === null;
-
-  // --- Η ΚΡΙΣΙΜΗ ΔΙΟΡΘΩΣΗ ΕΔΩ ---
   const handleAddToCart = () => {
-    if (!product) return;
-    const vName = selectedVariant?.variantTitle || "";
-    
-    addToCart({
-      _id: product._id,
-      title: vName ? `${product.title} (${vName})` : product.title,
-      price: currentPrice,
-      imageUrl: product.imageUrl,
-      quantity: quantity,
-      // Προσθήκη βάρους στο αντικείμενο του καλαθιού
-      weight: product.weight, 
-      variantWeight: selectedVariant?.variantWeight 
-    });
-
-    window.dispatchEvent(new Event('openCartGlobal'));
+    if (!purchasable) return;
+    addToCart(toCartItem(product, selectedVariant, quantity));
+    openCartDrawer();
   };
 
   return (
@@ -84,104 +61,130 @@ export default function ProductPage({ initialProduct }: { initialProduct: any })
         <section className={styles.imageSection}>
           <div className={styles.mainImageWrapper}>
             {activeImg ? (
-              <img src={activeImg} alt={product?.title} className={styles.mainImage} />
+              <img src={sized(activeImg, 1200)} alt={product.title} className={styles.mainImage} />
             ) : (
-              <div className={styles.loadingPlaceholder}>Φόρτωση...</div>
+              <div className={styles.loadingPlaceholder}>{t("noPhoto")}</div>
             )}
           </div>
-          
-          {product?.gallery && product.gallery.length > 0 && (
+
+          {images.length > 1 && (
             <div className={styles.thumbnails}>
-              {[product.imageUrl, ...product.gallery].filter(Boolean).map((imgUrl: string, index: number) => (
-                <div 
-                  key={index} 
-                  className={`${styles.thumb} ${activeImg === imgUrl ? styles.activeThumb : ''}`}
+              {images.map((imgUrl, index) => (
+                <button
+                  type="button"
+                  key={`${imgUrl}-${index}`}
+                  className={`${styles.thumb} ${activeImg === imgUrl ? styles.activeThumb : ""}`}
                   onClick={() => setActiveImg(imgUrl)}
+                  aria-label={tc("photo", { n: index + 1 })}
+                  style={{ padding: 0, background: "none" }}
                 >
-                  <img src={imgUrl} alt={`Προεπισκόπηση ${index + 1}`} />
-                </div>
+                  <img src={sized(imgUrl, 200)} alt={t("preview", { n: index + 1 })} />
+                </button>
               ))}
             </div>
           )}
         </section>
 
         <section className={styles.infoSection}>
-          <span className={styles.category}>{product?.category}</span>
-          <h1 className={styles.productName}>{product?.title}</h1>
-          <span className={styles.sku}>SKU: {currentSku}</span>
-          
-          <div className={styles.shortDesc}>{product?.shortDesc}</div>
+          {product.category && <span className={styles.category}>{product.category}</span>}
+          <h1 className={styles.productName}>{product.title}</h1>
+          {currentSku && <span className={styles.sku}>{`SKU: ${currentSku}`}</span>}
 
-          {hasVariants && (
+          {product.shortDesc && <div className={styles.shortDesc}>{product.shortDesc}</div>}
+
+          {variants.length > 0 && (
             <div className={styles.variableGroup}>
-              <label className={styles.label}>ΕΠΙΛΟΓΗ ΜΕΓΕΘΟΥΣ</label>
-              <select 
+              <label className={styles.label} htmlFor="variant-select">
+                {t("chooseSize")}
+              </label>
+              <select
+                id="variant-select"
                 className={styles.selectInput}
-                value={selectedVariantIndex !== null ? selectedVariantIndex : ""}
-                onChange={(e) => setSelectedVariantIndex(parseInt(e.target.value))}
+                value={variantIndex ?? ""}
+                onChange={(e) => handleVariantChange(parseInt(e.target.value, 10))}
               >
-                <option value="" disabled>Επιλέξτε μέγεθος...</option>
-                {product.variants.map((v: any, index: number) => (
-                  <option key={index} value={index}>
-                    {v.variantTitle}
+                <option value="" disabled>
+                  {t("choosePlaceholder")}
+                </option>
+                {variants.map((v, index) => (
+                  <option key={v._key || index} value={index}>
+                    {v.variantTitle || t("option", { n: index + 1 })}
                   </option>
                 ))}
               </select>
             </div>
           )}
 
-          <div className={styles.price}>
-              {renderPriceDisplay()}
-          </div>
+          <div className={styles.price}>{priceText}</div>
 
           <div className={styles.cartActions}>
             <div className={styles.quantityWrapper}>
-              <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className={styles.qtyBtn}><Minus size={16}/></button>
+              <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className={styles.qtyBtn} aria-label={tc("decrease")}>
+                <Minus size={16} />
+              </button>
               <span className={styles.qtyValue}>{quantity}</span>
-              <button onClick={() => setQuantity(quantity + 1)} className={styles.qtyBtn}><Plus size={16}/></button>
+              <button onClick={() => setQuantity(Math.min(99, quantity + 1))} className={styles.qtyBtn} aria-label={tc("increase")}>
+                <Plus size={16} />
+              </button>
             </div>
-            
-            <button 
-              className={styles.addToCartBtn} 
-              disabled={isAddToCartDisabled}
-              onClick={handleAddToCart}
-            >
-              <ShoppingCart size={18} /> ΠΡΟΣΘΗΚΗ ΣΤΟ ΚΑΛΑΘΙ
+
+            <button className={styles.addToCartBtn} disabled={!purchasable} onClick={handleAddToCart}>
+              <ShoppingCart size={18} /> {t("addToCart")}
             </button>
           </div>
-          
-          <img src="/Safecheckout.webp" alt="Safe Checkout" className={styles.safeCheckout} />
+          {hasVariants(product) && !selectedVariant && (
+            <p style={{ fontSize: 13, color: "#8c7851", marginTop: -8, marginBottom: 16 }}>{t("chooseSizeHint")}</p>
+          )}
+          {noPriceAtAll && (
+            <p style={{ fontSize: 13, color: "#8c7851", marginTop: -8, marginBottom: 16 }}>
+              {t("contactForPrice")} <a href="mailto:tonamagr@gmail.com">tonamagr@gmail.com</a>
+            </p>
+          )}
+
+          <img src="/Safecheckout.webp" alt={t("safeCheckout")} className={styles.safeCheckout} />
         </section>
       </div>
 
       <section className={styles.tabsSection}>
-        <div className={styles.tabHeaders}>
-          <div 
-            className={`${styles.tabTitle} ${activeTab === 'description' ? styles.activeTab : ''}`} 
-            onClick={() => setActiveTab('description')}
+        <div className={styles.tabHeaders} role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "description"}
+            className={`${styles.tabTitle} ${activeTab === "description" ? styles.activeTab : ""}`}
+            onClick={() => setActiveTab("description")}
+            style={{ background: "none", border: "none", fontFamily: "inherit" }}
           >
-            ΠΕΡΙΓΡΑΦΗ
-          </div>
-          <div 
-            className={`${styles.tabTitle} ${activeTab === 'specs' ? styles.activeTab : ''}`} 
-            onClick={() => setActiveTab('specs')}
+            {t("description")}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "specs"}
+            className={`${styles.tabTitle} ${activeTab === "specs" ? styles.activeTab : ""}`}
+            onClick={() => setActiveTab("specs")}
+            style={{ background: "none", border: "none", fontFamily: "inherit" }}
           >
-            ΧΑΡΑΚΤΗΡΙΣΤΙΚΑ
-          </div>
+            {t("specs")}
+          </button>
         </div>
         <div className={styles.tabContent}>
-          {activeTab === 'description' ? (
+          {activeTab === "description" ? (
             <div className={styles.longDesc}>
-              {product?.longDesc ? (
-                <PortableText value={product.longDesc} components={ptComponents} />
+              {Array.isArray(product.longDesc) && product.longDesc.length > 0 ? (
+                <PortableText value={product.longDesc as PortableTextBlock[]} components={ptComponents} />
               ) : (
-                "Δεν υπάρχει διαθέσιμη περιγραφή."
+                t("noDescription")
               )}
             </div>
           ) : (
             <ul className={styles.specsList}>
-              <li><strong>Βάρος:</strong> {selectedVariant?.variantWeight || product?.weight || "-"} gr</li>
-              <li><strong>Διαστάσεις:</strong> {selectedVariant?.variantDimensions || product?.dimensions || "-"}</li>
+              <li>
+                <strong>{t("weight")}</strong> {selectedVariant?.variantWeight || product.weight || "-"} gr
+              </li>
+              <li>
+                <strong>{t("dimensions")}</strong> {selectedVariant?.variantDimensions || product.dimensions || "-"}
+              </li>
             </ul>
           )}
         </div>

@@ -1,216 +1,154 @@
 "use client";
-import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { Menu, X, ShoppingCart, ShoppingBag, Trash2, Plus, Minus, Search, Loader2 } from 'lucide-react';
-import styles from './MobileNavbar.module.css';
-import { client } from '@/sanity/lib/client';
-import logoImg from '../../../public/logo.png';
-import { useCart } from '@/context/CartContext';
 
-interface Category {
-  _id: string;
-  title: string;
-  slug: { current: string };
-  subcategories?: Category[];
-}
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import { useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
+import { Menu, X, ShoppingCart, ShoppingBag, Trash2, Plus, Minus, Search, Loader2, User } from "lucide-react";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+import styles from "./MobileNavbar.module.css";
+import logoImg from "../../../public/logo.png";
+import { useCart } from "@/context/CartContext";
+import { useSearchSuggestions } from "@/hooks/useSearchSuggestions";
+import { eur, priceRange, sized } from "@/lib/format";
+import type { CategoryNode } from "@/lib/types";
 
-// Helper για να αφαιρούμε τους τόνους και στο Mobile
-const removeGreekAccents = (str: string) => {
-  return str
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-};
-
-export default function MobileNavbar() {
+export default function MobileNavbar({ categories }: { categories: CategoryNode[] }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [categories, setCategories] = useState<Category[]>([]);
   const [expandedCats, setExpandedCats] = useState<string[]>([]);
-  
-  // AJAX Search States
   const [searchQuery, setSearchQuery] = useState("");
-  const [suggestions, setSuggestions] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  
-  // ΔΙΟΡΘΩΣΗ: Παίρνουμε το subtotal αντί για το totalPrice
-  const { cart, subtotal, removeFromCart, updateQuantity } = useCart();
+
+  const { cart, itemCount, subtotal, removeFromCart, updateQuantity } = useCart();
+  const { suggestions, isLoading } = useSearchSuggestions(searchQuery, 4);
   const router = useRouter();
+  const t = useTranslations("Header");
+  const tc = useTranslations("Cart");
+  const tCommon = useTranslations("Common");
 
-  // AJAX Logic για τα Suggestions (Ενημερωμένο με searchKeywords και αφαίρεση τόνων)
+  // Άνοιγμα καλαθιού μετά από «Προσθήκη στο καλάθι» (μόνο σε κινητό/tablet)
   useEffect(() => {
-    const fetchSuggestions = async () => {
-      if (searchQuery.trim().length < 2) {
-        setSuggestions([]);
-        return;
-      }
-      setIsLoading(true);
-      
-      const term = searchQuery.toLowerCase();
-      const cleanTerm = removeGreekAccents(searchQuery);
-      
-      // ΔΙΟΡΘΩΣΗ: Προσθήκη searchKeywords και cleanTerm στο query
-      const query = `*[_type == "product" && (
-        name match $term || name match $cleanTerm || 
-        sku match $term || sku match $cleanTerm || 
-        searchKeywords match $term || searchKeywords match $cleanTerm ||
-        slug.current match $term
-      )][0...4] {
-        _id, name, "slug": slug.current, "imageUrl": mainImage.asset->url, price
-      }`;
-      
-      try {
-        // Προσθήκη των σωστών παραμέτρων με αστεράκια για partial search
-        const data = await client.fetch(query, { 
-          term: `*${term}*`,
-          cleanTerm: `*${cleanTerm}*`
-        });
-        setSuggestions(data);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setIsLoading(false);
-      }
+    const handleOpen = () => {
+      if (window.innerWidth <= 1024) setIsCartOpen(true);
     };
-    const debounce = setTimeout(fetchSuggestions, 300);
-    return () => clearTimeout(debounce);
-  }, [searchQuery]);
-
-  // Logic για το αυτόματο άνοιγμα καλαθιού
-  useEffect(() => {
-    const handleOpen = () => { if (window.innerWidth <= 1024) setIsCartOpen(true); };
-    window.addEventListener('openCartGlobal', handleOpen);
-    return () => window.removeEventListener('openCartGlobal', handleOpen);
+    window.addEventListener("openCartGlobal", handleOpen);
+    return () => window.removeEventListener("openCartGlobal", handleOpen);
   }, []);
 
-  useEffect(() => {
-    const query = `*[_type == "category" && !defined(parent)] | order(order asc) {
-      _id, title, slug,
-      "subcategories": *[_type == "category" && references(^._id)] | order(order asc) {
-        _id, title, slug,
-        "subcategories": *[_type == "category" && references(^._id)] | order(order asc) { _id, title, slug }
-      }
-    }`;
-    client.fetch(query).then(setCategories);
-  }, []);
+  const closeAll = () => {
+    setIsMenuOpen(false);
+    setIsCartOpen(false);
+    setIsSearchOpen(false);
+    setSearchQuery("");
+  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
+      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
       closeAll();
     }
   };
 
   const toggleExpand = (id: string, e: React.MouseEvent) => {
     e.preventDefault();
-    setExpandedCats(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
-  };
-
-  const closeAll = () => { 
-    setIsMenuOpen(false); 
-    setIsCartOpen(false); 
-    setIsSearchOpen(false);
-    setSearchQuery("");
+    setExpandedCats((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
   };
 
   return (
     <nav className={styles.mobileWrapper}>
       {/* HEADER */}
       <div className={styles.mobileHeader}>
-        <button className={styles.iconBtn} onClick={() => { setIsMenuOpen(true); setIsSearchOpen(false); }}>
+        <button className={styles.iconBtn} onClick={() => { setIsMenuOpen(true); setIsSearchOpen(false); }} aria-label={tCommon("menu")}>
           <Menu size={24} />
         </button>
-        
+
         <Link href="/" className={styles.logoLink} onClick={closeAll}>
-            <Image src={logoImg} alt="Logo" width={100} height={40} style={{ objectFit: 'contain' }} priority />
+          <Image src={logoImg} alt="T'ÁNAMA" width={100} height={40} style={{ objectFit: "contain" }} priority />
         </Link>
 
         <div className={styles.rightIcons}>
-          <button className={styles.iconBtn} onClick={() => { setIsSearchOpen(!isSearchOpen); setIsMenuOpen(false); }}>
+          <button className={styles.iconBtn} onClick={() => { setIsSearchOpen(!isSearchOpen); setIsMenuOpen(false); }} aria-label={t("search")}>
             {isSearchOpen ? <X size={22} /> : <Search size={22} />}
           </button>
-          <button className={styles.iconBtn} onClick={() => { setIsCartOpen(true); setIsSearchOpen(false); }}>
+          <button className={styles.iconBtn} onClick={() => { setIsCartOpen(true); setIsSearchOpen(false); }} aria-label={t("cart")}>
             <ShoppingCart size={22} />
-            {cart.length > 0 && (
-              <span className={styles.badge}>
-                {cart.reduce((acc: number, item: any) => acc + item.quantity, 0)}
-              </span>
-            )}
+            {itemCount > 0 && <span className={styles.badge}>{itemCount}</span>}
           </button>
         </div>
       </div>
 
       {/* SEARCH ROW */}
-      <div className={`${styles.searchRow} ${isSearchOpen ? styles.searchActive : ''}`}>
-        <form onSubmit={handleSearch} className={styles.searchForm}>
-          <input 
-            type="text" 
-            placeholder="Αναζητήστε προϊόντα..." 
+      <div className={`${styles.searchRow} ${isSearchOpen ? styles.searchActive : ""}`}>
+        <form onSubmit={handleSearch} className={styles.searchForm} role="search">
+          <input
+            type="search"
+            placeholder={t("searchPlaceholderMobile")}
+            aria-label={t("searchAria")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className={styles.searchInput}
-            autoFocus={isSearchOpen}
           />
-          <button type="submit" className={styles.searchBtn}>
+          <button type="submit" className={styles.searchBtn} aria-label={t("search")}>
             {isLoading ? <Loader2 size={18} className={styles.spinner} /> : <Search size={18} />}
           </button>
         </form>
 
-        {searchQuery.length >= 2 && (
+        {searchQuery.trim().length >= 2 && (
           <div className={styles.mobileSuggestions}>
-            {suggestions.length > 0 ? (
-              <>
-                {suggestions.map((item) => (
-                  <Link key={item._id} href={`/product/${item.slug || ''}`} className={styles.mobSuggestItem} onClick={closeAll}>
-                    <img src={item.imageUrl || '/placeholder.jpg'} alt={item.name} className={styles.mobSuggestThumb} />
+            {suggestions.length > 0
+              ? suggestions.map((item) => (
+                  <Link key={item._id} href={`/product/${item.slug}`} className={styles.mobSuggestItem} onClick={closeAll}>
+                    <img src={sized(item.imageUrl, 160)} alt={item.title} className={styles.mobSuggestThumb} />
                     <div className={styles.mobSuggestInfo}>
-                      <span className={styles.mobSuggestName}>{item.name}</span>
-                      <span className={styles.mobSuggestPrice}>
-                        {item.price ? `${Number(item.price).toFixed(2).replace('.', ',')} €` : "--- €"}
-                      </span>
+                      <span className={styles.mobSuggestName}>{item.title}</span>
+                      <span className={styles.mobSuggestPrice}>{priceRange(item.price, item.variants) || tCommon("onRequest")}</span>
                     </div>
                   </Link>
-                ))}
-              </>
-            ) : (
-              !isLoading && <div className={styles.noSuggest}>Κανένα αποτέλεσμα</div>
-            )}
+                ))
+              : !isLoading && <div className={styles.noSuggest}>{t("noResults")}</div>}
           </div>
         )}
       </div>
 
       {/* LEFT MENU PANEL */}
-      <div className={`${styles.sidePanel} ${styles.left} ${isMenuOpen ? styles.active : ''}`}>
+      <div className={`${styles.sidePanel} ${styles.left} ${isMenuOpen ? styles.active : ""}`}>
         <div className={styles.panelHeader}>
-          <button className={styles.closeBtn} onClick={() => setIsMenuOpen(false)}><X size={24} /></button>
+          <button className={styles.closeBtn} onClick={() => setIsMenuOpen(false)} aria-label={tCommon("close")}>
+            <X size={24} />
+          </button>
         </div>
         <div className={styles.panelContent}>
           <Link href="/" className={styles.menuBrandingLink} onClick={closeAll}>
-            <Image src={logoImg} alt="Logo" width={80} height={80} className={styles.menuLogo} />
-            <span className={styles.menuTagline}>ΠΑΡΑΔΟΣΙΑΚΑ ΧΕΙΡΟΠΟΙΗΜΑΤΑ</span>
+            <Image src={logoImg} alt="T'ÁNAMA" width={80} height={80} className={styles.menuLogo} />
+            <span className={styles.menuTagline}>{tCommon("tagline")}</span>
           </Link>
           <div className={styles.navLinks}>
             {categories.map((cat) => (
               <div key={cat._id} className={styles.categoryBlock}>
                 <div className={styles.row}>
-                  <Link href={`/category/${cat.slug.current}`} className={styles.categoryLink} onClick={closeAll}>
-                    {cat.title.toUpperCase()}
+                  <Link href={`/category/${cat.slug}`} className={styles.categoryLink} onClick={closeAll}>
+                    {cat.title.toLocaleUpperCase("el")}
                   </Link>
                   {cat.subcategories && cat.subcategories.length > 0 && (
-                    <button className={styles.toggleBtn} onClick={(e) => toggleExpand(cat._id, e)}>
-                      {expandedCats.includes(cat._id) ? '−' : '+'}
+                    <button className={styles.toggleBtn} onClick={(e) => toggleExpand(cat._id, e)} aria-expanded={expandedCats.includes(cat._id)}>
+                      {expandedCats.includes(cat._id) ? "−" : "+"}
                     </button>
                   )}
                 </div>
                 {expandedCats.includes(cat._id) && cat.subcategories && (
                   <div className={styles.submenu}>
-                    {cat.subcategories.map(sub => (
+                    {cat.subcategories.map((sub) => (
                       <div key={sub._id} className={styles.subCategoryBlock}>
-                        <Link href={`/category/${sub.slug.current}`} onClick={closeAll} className={styles.subLink}>{sub.title}</Link>
+                        <Link href={`/category/${sub.slug}`} onClick={closeAll} className={styles.subLink}>
+                          {sub.title}
+                        </Link>
+                        {(sub.subcategories || []).map((deep) => (
+                          <Link key={deep._id} href={`/category/${deep.slug}`} onClick={closeAll} className={styles.subLink} style={{ paddingLeft: 16, opacity: 0.85 }}>
+                            – {deep.title}
+                          </Link>
+                        ))}
                       </div>
                     ))}
                   </div>
@@ -218,38 +156,50 @@ export default function MobileNavbar() {
               </div>
             ))}
           </div>
+          <div style={{ marginTop: 24, paddingTop: 16, borderTop: "1px solid rgba(41,64,56,0.12)", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+            <Link href="/account" onClick={closeAll} className={styles.categoryLink} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <User size={18} /> {t("account").toLocaleUpperCase("el")}
+            </Link>
+            <LanguageSwitcher color="#294038" size={14} />
+          </div>
         </div>
       </div>
 
       {/* RIGHT CART PANEL */}
-      <div className={`${styles.sidePanel} ${styles.right} ${isCartOpen ? styles.active : ''}`}>
+      <div className={`${styles.sidePanel} ${styles.right} ${isCartOpen ? styles.active : ""}`}>
         <div className={styles.panelHeader}>
-          <span className={styles.cartTitle}>ΤΟ ΚΑΛΑΘΙ ΜΟΥ</span>
-          <button onClick={() => setIsCartOpen(false)} className={styles.closeBtn}><X size={24} /></button>
+          <span className={styles.cartTitle}>{tc("title")}</span>
+          <button onClick={() => setIsCartOpen(false)} className={styles.closeBtn} aria-label={tCommon("close")}>
+            <X size={24} />
+          </button>
         </div>
         <div className={styles.cartBody}>
           {cart.length === 0 ? (
             <div className={styles.emptyCartWrapper}>
               <ShoppingBag size={50} color="#ccc" />
-              <p>Το καλάθι σας είναι άδειο</p>
+              <p>{tc("empty")}</p>
             </div>
           ) : (
             <div className={styles.cartScrollList}>
-              {cart.map((item: any, index: number) => (
-                <div key={`${item._id}-${index}`} className={styles.cartItem}>
-                  <img src={item.imageUrl || '/placeholder.jpg'} alt={item.title} className={styles.cartThumb} />
+              {cart.map((item) => (
+                <div key={`${item.productId}-${item.variantKey || ""}`} className={styles.cartItem}>
+                  <img src={sized(item.imageUrl, 160)} alt={item.title} className={styles.cartThumb} />
                   <div className={styles.cartItemInfo}>
                     <span className={styles.cartItemTitle}>{item.title}</span>
                     <div className={styles.cartItemControls}>
                       <div className={styles.qtyBox}>
-                        <button onClick={() => updateQuantity(item._id, item.title, -1)}><Minus size={12}/></button>
+                        <button onClick={() => updateQuantity(item.productId, item.variantKey, -1)} aria-label={tCommon("decrease")}>
+                          <Minus size={12} />
+                        </button>
                         <span>{item.quantity}</span>
-                        <button onClick={() => updateQuantity(item._id, item.title, 1)}><Plus size={12}/></button>
+                        <button onClick={() => updateQuantity(item.productId, item.variantKey, 1)} aria-label={tCommon("increase")}>
+                          <Plus size={12} />
+                        </button>
                       </div>
-                      <span className={styles.priceText}>
-                        {(Number(item.price || 0) * item.quantity).toFixed(2).replace('.', ',')}€
-                      </span>
-                      <button onClick={() => removeFromCart(item._id, item.title)} className={styles.deleteBtn}><Trash2 size={16}/></button>
+                      <span className={styles.priceText}>{eur(item.price * item.quantity)}</span>
+                      <button onClick={() => removeFromCart(item.productId, item.variantKey)} className={styles.deleteBtn} aria-label={tCommon("remove")}>
+                        <Trash2 size={16} />
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -260,13 +210,15 @@ export default function MobileNavbar() {
         {cart.length > 0 && (
           <div className={styles.cartFooter}>
             <div className={styles.totalRow}>
-              <span>ΣΥΝΟΛΟ:</span>
-              <span>{subtotal.toFixed(2).replace('.', ',')} €</span>
+              <span>{tc("total")}</span>
+              <span>{eur(subtotal)}</span>
             </div>
-            <p style={{ fontSize: '11px', color: '#888', textAlign: 'center', marginBottom: '10px' }}>
-              * Τα μεταφορικά υπολογίζονται στο checkout
+            <p style={{ fontSize: "11px", color: "#888", textAlign: "center", marginBottom: "10px" }}>
+              {tc("shippingNote")}
             </p>
-            <Link href="/checkout" className={styles.checkoutBtn} onClick={closeAll}>ΟΛΟΚΛΗΡΩΣΗ ΑΓΟΡΑΣ</Link>
+            <Link href="/checkout" className={styles.checkoutBtn} onClick={closeAll}>
+              {tc("checkout")}
+            </Link>
           </div>
         )}
       </div>

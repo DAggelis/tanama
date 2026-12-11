@@ -1,0 +1,77 @@
+.wrapper {
+  max-width: 720px;
+  margin: 60px auto;
+  padding: 0 20px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 40px 30px;
+  text-align: center;
+}
+
+.icon {
+  color: #27ae60;
+  margin-bottom: 12px;
+}
+
+.title {
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  color: #555;
+  margin-bottom: 6px;
+}
+
+.orderNumber {
+  display: inline-block;
+  margin: 14px 0 24px;
+  padding: 8px 18px;
+  background: var(--bg-menubar);
+  color: var(--deep-green);
+  border-radius: 8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.items {
+  text-align: left;
+  border-top: 1px solid #eee;
+  margin-top: 10px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 0.95rem;
+}
+
+.total {
+  font-weight: 700;
+  color: var(--deep-green);
+  font-size: 1.05rem;
+}
+
+.muted {
+  color: #888;
+  font-size: 0.85rem;
+}
+
+.btn {
+  display: inline-block;
+  margin-top: 28px;
+  background: var(--deep-green);
+  color: #fff;
+  padding: 12px 28px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 700;
+  letter-spacing: 1px;
+}

@@ -1,35 +1,28 @@
-"use client";
-import Link from 'next/link';
-import styles from './Hero.module.css';
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import styles from "./Hero.module.css";
 
 export default function Hero() {
+  const t = useTranslations("Hero");
   return (
     <section className={styles.heroWrapper}>
       <div className={styles.overlay}></div>
-      
+
       <div className={styles.content}>
-        <h1 className={styles.title}>T'ΑNAMA</h1>
-        <h2 className={styles.mainSubtitle}>ΠΑΡΑΔΟΣΙΑΚΑ ΧΕΙΡΟΠΟΙΗΜΑΤΑ</h2>
-        
+        <h1 className={styles.title}>T&apos;ΑNAMA</h1>
+        <h2 className={styles.mainSubtitle}>{t("subtitle")}</h2>
+
         <p className={styles.description}>
-          ΜΙΑ ΜΕΓΑΛΗ ΠΟΙΚΙΛΙΑ ΑΠΟ ΠΑΡΑΔΟΣΙΑΚΑ ΕΡΓΟΧΕΙΡΑ ΠΟΥ ΕΧΟΥΜΕ ΕΞΑΣΦΑΛΙΣΕΙ ΓΙΑ ΕΣΑΣ 
-          <br className={styles.desktopBreak} /> ΣΤΙΣ ΠΙΟ ΠΡΟΣΙΤΕΣ ΤΙΜΕΣ
+          {t("line1")}
+          <br className={styles.desktopBreak} /> {t("line2")}
         </p>
-        
+
         <div className={styles.buttonGroup}>
-          {/* 1ο Κουμπί: ΕΙΚΟΝΕΣ - Slug: eikones */}
           <Link href="/category/eikones" className={styles.heroBtn}>
-            ΕΙΚΟΝΕΣ
+            {t("icons")}
           </Link>
-
-          {/* 2ο Κουμπί: ΕΙΚΟΝΑΚΙΑ - Slug: eikonakia */}
           <Link href="/category/eikonakia" className={styles.heroBtn}>
-            ΕΙΚΟΝΑΚΙΑ
-          </Link>
-
-          {/* 3ο Κουμπί: ΚΟΣΜΗΜΑΤΑ - Slug: kosmimata */}
-          <Link href="/category/kosmimata" className={styles.heroBtn}>
-            ΚΟΣΜΗΜΑΤΑ
+            {t("smallIcons")}
           </Link>
         </div>
       </div>

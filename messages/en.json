@@ -1,0 +1,348 @@
+{
+  "Meta": {
+    "title": "T'ÁNAMA | Byzantine Icons & Church Items",
+    "description": "Authentic hand-painted Byzantine icons, church items and traditional handicrafts from Crete.",
+    "productFallbackDesc": "{name}: handmade by T'ÁNAMA.",
+    "categoryDesc": "{name}: Byzantine icons and handmade items by T'ÁNAMA.",
+    "themeTitle": "{name}: Icons",
+    "productNotFound": "Product not found",
+    "categoryNotFound": "Category not found"
+  },
+  "Common": {
+    "tagline": "TRADITIONAL HANDICRAFTS",
+    "onRequest": "Made to order",
+    "inStock": "In stock",
+    "more": "MORE",
+    "close": "Close",
+    "decrease": "Decrease",
+    "increase": "Increase",
+    "remove": "Remove",
+    "menu": "Menu",
+    "subcategories": "{name} subcategories",
+    "backHome": "Back to home",
+    "continueShopping": "CONTINUE SHOPPING",
+    "loading": "Loading...",
+    "language": "Language",
+    "photo": "Photo {n}",
+    "free": "FREE"
+  },
+  "Header": {
+    "brand": "BYZANTINE ICONS — MONASTERY PRODUCTS",
+    "account": "My account",
+    "cart": "Cart",
+    "search": "Search",
+    "searchPlaceholder": "Search...",
+    "searchPlaceholderMobile": "Search products...",
+    "searchAria": "Search products",
+    "noResults": "No results",
+    "allResults": "All results for “{q}”"
+  },
+  "Cart": {
+    "title": "MY CART",
+    "empty": "Your cart is empty",
+    "total": "TOTAL:",
+    "shippingNote": "* Shipping is calculated at checkout",
+    "checkout": "CHECKOUT"
+  },
+  "Hero": {
+    "subtitle": "TRADITIONAL HANDICRAFTS",
+    "line1": "A WIDE SELECTION OF TRADITIONAL HANDMADE WORKS, CAREFULLY CHOSEN FOR YOU",
+    "line2": "AT THE MOST AFFORDABLE PRICES",
+    "icons": "ICONS",
+    "smallIcons": "SMALL ICONS"
+  },
+  "Features": {
+    "items": [
+      {
+        "title": "Handmade Art",
+        "description": "Every piece is painted using traditional iconography techniques."
+      },
+      {
+        "title": "Quality Guarantee",
+        "description": "Finest materials and gold leaf, made to last for generations."
+      },
+      {
+        "title": "Safe Shipping",
+        "description": "Protective packaging and tracking with every order."
+      },
+      {
+        "title": "Personal Service",
+        "description": "We are here for custom orders and any questions you may have."
+      }
+    ]
+  },
+  "About": {
+    "imageAlt": "Our iconography workshop",
+    "title": "Tradition & Faith",
+    "text": "In our workshop, every icon is not just an object but a spiritual journey. Respecting the canons of Byzantine art, we use traditional materials, gold leaf and great care to create works that stand the test of time and carry the sacredness of tradition.",
+    "note": "* Every piece comes with a certificate of handmade creation."
+  },
+  "Themes": {
+    "heading": "Browse by Theme",
+    "discover": "DISCOVER",
+    "christos": "Christ",
+    "panagia": "Virgin Mary",
+    "agioi": "Saints",
+    "parastaseis": "Feasts & Scenes",
+    "noProducts": "No products found for the theme:"
+  },
+  "Home": {
+    "featured": "Featured Products",
+    "featuredFallback": "Handmade monastery product of exceptional quality.",
+    "promoDefault": "FREE SHIPPING within Greece on orders over €100"
+  },
+  "FAQ": {
+    "title": "Frequently Asked Questions",
+    "items": [
+      {
+        "q": "Are the icons really handmade?",
+        "a": "Yes. Every icon is painted individually in our workshop, using traditional techniques, high-quality wood and gold leaf."
+      },
+      {
+        "q": "How long does shipping take?",
+        "a": "Items in stock ship within 1-3 business days. For custom orders, we will contact you personally about the completion time (usually 10-15 days)."
+      },
+      {
+        "q": "Do you ship abroad?",
+        "a": "Of course. We ship worldwide with special protective packaging, so your order arrives in perfect condition."
+      },
+      {
+        "q": "Can I order a subject that is not on the website?",
+        "a": "Certainly. We specialise in custom orders. Contact us to discuss the subject and dimensions you would like."
+      }
+    ]
+  },
+  "Newsletter": {
+    "title": "Join our community",
+    "subtitle": "Subscribe to be the first to hear about new works and offers.",
+    "placeholder": "Your e-mail",
+    "wait": "PLEASE WAIT...",
+    "submit": "SUBSCRIBE",
+    "success": "Thank you! You are now subscribed.",
+    "error": "Something went wrong. Please try again."
+  },
+  "Footer": {
+    "description": "Authentic Byzantine icons and church items, crafted with traditional methods and respect for tradition.",
+    "info": "INFORMATION",
+    "contact": "CONTACT",
+    "terms": "Terms of Use",
+    "privacy": "Privacy Policy",
+    "returns": "Returns Policy",
+    "location": "Gonies Pediados, Crete, Greece",
+    "termsIntro": "Welcome to T'ÁNAMA. By using our website you accept the following terms...",
+    "termsH1": "1. Intellectual Property",
+    "termsP1": "All content, including the images of the icons, is the intellectual property of T'ÁNAMA.",
+    "privacyIntro": "Protecting your personal data is our priority. We only collect the information needed to complete your orders...",
+    "privacyH1": "What data do we collect?",
+    "privacyP1": "Full name, shipping address and email.",
+    "returnsIntro": "You may return your order within 14 days of receiving it.",
+    "returnsH1": "Conditions",
+    "returnsP1": "The product must be in its original condition and packaging.",
+    "returnsP2": "Please note that custom orders (custom icons) cannot be returned."
+  },
+  "Cookies": {
+    "title": "🛡️ Cookies & Privacy",
+    "text": "We improve your browsing experience and the security of your transactions.",
+    "accept": "Accept",
+    "decline": "No",
+    "privacy": "Privacy Policy",
+    "modalTitle": "Privacy & Cookies Policy",
+    "modalText": "At T'ÁNAMA, protecting your personal data is our priority. We only collect the information needed to complete your order and to keep your payments secure through Stripe."
+  },
+  "Product": {
+    "quickView": "QUICK VIEW",
+    "chooseSize": "CHOOSE SIZE",
+    "choosePlaceholder": "Choose a size...",
+    "option": "Option {n}",
+    "addToCart": "ADD TO CART",
+    "add": "ADD",
+    "chooseSizeHint": "Choose a size to add this item to your cart.",
+    "contactForPrice": "For price and availability please contact us:",
+    "noPhoto": "No photo",
+    "safeCheckout": "Secure payment",
+    "description": "DESCRIPTION",
+    "specs": "DETAILS",
+    "noDescription": "No description available.",
+    "weight": "Weight:",
+    "dimensions": "Dimensions:",
+    "preview": "Preview {n}"
+  },
+  "Category": {
+    "notFound": "CATEGORY NOT FOUND",
+    "count": "{count, plural, one {# PRODUCT} other {# PRODUCTS}}",
+    "empty": "No products found in this category.",
+    "all": "All",
+    "sortLabel": "Sort by:",
+    "sortAz": "Name A–Z",
+    "sortZa": "Name Z–A",
+    "sortPriceAsc": "Price: low → high",
+    "sortPriceDesc": "Price: high → low",
+    "themeFilter": "Filter by theme",
+    "emptyTheme": "There are no products with this theme in this category."
+  },
+  "Search": {
+    "metaTitle": "Search",
+    "title": "Search Products",
+    "placeholder": "Search by name, code...",
+    "loading": "Searching...",
+    "noResults": "No results for “{q}”.",
+    "hint": "Try different words or check the spelling."
+  },
+  "Checkout": {
+    "metaTitle": "Checkout",
+    "back": "Back",
+    "secure": "Secure Checkout",
+    "emptyTitle": "Your cart is empty",
+    "emptyText": "Add some products to continue to checkout.",
+    "shippingDetails": "1. SHIPPING DETAILS",
+    "country": "Shipping country",
+    "firstName": "First name *",
+    "lastName": "Last name *",
+    "email": "Email *",
+    "phone": "Phone *",
+    "address": "Address (street & number) *",
+    "city": "City *",
+    "zip": "Postcode *",
+    "notes": "Order notes (optional)",
+    "checkEmail": "Please check your email address.",
+    "loggedInAs": "Signed in as {email}. This order will appear in your account.",
+    "haveAccount": "Have an account?",
+    "signIn": "Sign in",
+    "summary": "ORDER SUMMARY",
+    "subtotal": "Subtotal",
+    "shipping": "Shipping",
+    "unavailableShipping": "Not available",
+    "freeHint": "Add {amount} more for free shipping",
+    "total": "TOTAL",
+    "noShipping": "We do not ship to this country. Please contact us.",
+    "card": "Card Details",
+    "cardHolder": "Cardholder name",
+    "fillDetails": "FILL IN YOUR DETAILS",
+    "fillCard": "FILL IN YOUR CARD",
+    "pay": "PAY {amount}",
+    "product": "Product",
+    "stripeMissing": "Payment is not available at the moment.",
+    "cardMissing": "Please fill in your card details.",
+    "declined": "The payment was declined.",
+    "notCompleted": "The payment was not completed. Please try again.",
+    "countrySearch": "Type or choose a country...",
+    "noCountry": "No country found",
+    "showAll": "All countries"
+  },
+  "Success": {
+    "metaTitle": "Order complete",
+    "thanks": "Thank you for your order!",
+    "processing": "Your payment is being processed",
+    "sentTo": "We have sent a confirmation to {email}.",
+    "willEmail": "You will receive a confirmation email once the payment is complete.",
+    "orderNumber": "Order number: {number}",
+    "shipping": "Shipping",
+    "total": "TOTAL",
+    "shipTo": "Shipping to: {address}",
+    "notFound": "If you were charged and did not receive a confirmation email, please contact us at",
+    "viewOrders": "MY ORDERS"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "text": "The product or page you requested no longer exists.",
+    "back": "BACK TO HOME"
+  },
+  "Account": {
+    "metaTitle": "My account",
+    "title": "My account",
+    "hello": "Hello, {name}",
+    "orders": "My orders",
+    "noOrders": "You have not placed any orders with this account yet.",
+    "order": "Order {number}",
+    "tracking": "Tracking number",
+    "subtotal": "Subtotal",
+    "shipping": "Shipping",
+    "total": "Total",
+    "details": "Shipping details",
+    "detailsNote": "Filled in automatically at checkout.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phone": "Phone",
+    "address": "Address (street & number)",
+    "city": "City",
+    "zip": "Postcode",
+    "country": "Country",
+    "saveDetails": "SAVE",
+    "detailsSaved": "Your details have been saved.",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password (min. 8 characters)",
+    "confirmPassword": "Confirm new password",
+    "savePassword": "CHANGE PASSWORD",
+    "passwordChanged": "Your password has been changed.",
+    "passwordsDontMatch": "The two passwords do not match.",
+    "otherDevicesNote": "After the change, you will be signed out on all other devices.",
+    "logout": "SIGN OUT",
+    "status": {
+      "pending": "Awaiting payment",
+      "processing": "Processing",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    }
+  },
+  "Auth": {
+    "loginTitle": "SIGN IN",
+    "registerTitle": "CREATE ACCOUNT",
+    "intro": "With an account you can see your orders and your shipping details are filled in automatically. You can also buy without an account.",
+    "email": "Email",
+    "password": "Password",
+    "passwordNew": "Password (min. 8 characters)",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "login": "SIGN IN",
+    "register": "CREATE ACCOUNT",
+    "noAccount": "Don't have an account?",
+    "createOne": "Create one",
+    "haveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "forgotLink": "Forgot your password?",
+    "forgotTitle": "RESET PASSWORD",
+    "forgotIntro": "Enter the email of your account. We will send you a link to set a new password.",
+    "forgotSubmit": "SEND LINK",
+    "forgotSent": "If an account exists with this email, you will shortly receive instructions. Please also check your spam folder.",
+    "backToLogin": "Back to sign in",
+    "privacyNote": "Your details are only used for your orders."
+  },
+  "Reset": {
+    "metaTitle": "New password",
+    "title": "New password",
+    "intro": "Set the new password for your account.",
+    "newPassword": "New password (min. 8 characters)",
+    "confirmPassword": "Confirm new password",
+    "save": "SAVE PASSWORD",
+    "dontMatch": "The two passwords do not match.",
+    "done": "Your password has been changed and you are signed in.",
+    "goToAccount": "GO TO MY ACCOUNT"
+  },
+  "Errors": {
+    "generic": "Something went wrong. Please try again.",
+    "invalidRequest": "Invalid request.",
+    "missingFields": "Please fill in all required fields.",
+    "invalidEmail": "The email address is not valid.",
+    "invalidCountry": "Please choose a shipping country.",
+    "emptyCart": "Your cart is empty.",
+    "unavailable": "Some items in your cart are no longer available.",
+    "noShipping": "We do not ship to this country.",
+    "invalidAmount": "Invalid amount.",
+    "paymentStart": "The payment could not be started. Please try again.",
+    "quoteFailed": "Calculation error. Please try again.",
+    "tooMany": "Too many attempts. Please try again in a few minutes.",
+    "emailTaken": "An account with this email already exists. Sign in or reset your password.",
+    "invalidCredentials": "Wrong email or password.",
+    "passwordShort": "The password must be at least 8 characters long.",
+    "wrongPassword": "The current password is not correct.",
+    "invalidLink": "This link is invalid or has expired (valid for 1 hour). Request a new one via “Forgot your password?”.",
+    "unauthorized": "Please sign in again.",
+    "reasons": {
+      "productGone": "This product is no longer available.",
+      "variantGone": "The selected option no longer exists.",
+      "onRequest": "Available on request only."
+    }
+  }
+}

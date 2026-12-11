@@ -1,81 +1,95 @@
 import { NextResponse } from "next/server";
-import Stripe from "stripe";
+import { buildQuote, sanitizeLines } from "@/lib/quote";
+import { attachPaymentIntent, createPendingOrder, deleteOrder, type CustomerInput } from "@/lib/orders";
+import { getStripe } from "@/lib/stripe";
+import { toCents } from "@/lib/format";
+import { countryName, countriesList } from "@/utils/countries";
+import { getCurrentCustomer } from "@/lib/auth";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2025-01-27.acacia" as any,
-});
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+function str(v: unknown, max = 200): string {
+  return typeof v === "string" ? v.trim().slice(0, max) : "";
+}
+
+// Δημιουργεί την παραγγελία (αναμονή πληρωμής) και το Stripe PaymentIntent.
+// Το ποσό υπολογίζεται ΜΟΝΟ εδώ, από τις τιμές του Sanity.
 export async function POST(req: Request) {
+  const body = await req.json().catch(() => null);
+  if (!body) return NextResponse.json({ error: "invalidRequest" }, { status: 400 });
+  const locale = body.locale === "en" ? "en" : "el";
+
+  const c = body.customer || {};
+  const customer: CustomerInput = {
+    firstName: str(c.firstName, 80),
+    lastName: str(c.lastName, 80),
+    email: str(c.email, 120).toLowerCase(),
+    phone: str(c.phone, 40),
+    address: str(c.address),
+    city: str(c.city, 80),
+    zip: str(c.zip, 20),
+    notes: str(c.notes, 1000),
+  };
+  const missing = (["firstName", "lastName", "email", "phone", "address", "city", "zip"] as const).filter((k) => !customer[k]);
+  if (missing.length) return NextResponse.json({ error: "missingFields" }, { status: 400 });
+  if (!EMAIL_RE.test(customer.email)) return NextResponse.json({ error: "invalidEmail" }, { status: 400 });
+
+  const countryCode = str(body.country, 2).toUpperCase();
+  const country = countriesList.find((x) => x.code === countryCode);
+  if (!country) return NextResponse.json({ error: "invalidCountry" }, { status: 400 });
+
+  const lines = sanitizeLines(body.items);
+  if (lines.length === 0) return NextResponse.json({ error: "emptyCart" }, { status: 400 });
+
+  let orderId: string | null = null;
   try {
-    const { items, country, totalWeight } = await req.json(); // Λαμβάνουμε και το βάρος σε γραμμάρια
-
-    if (!items || !Array.isArray(items)) {
-      return NextResponse.json({ error: "No items found" }, { status: 400 });
+    const quote = await buildQuote(lines, countryCode, locale);
+    if (quote.unavailable.length > 0) {
+      return NextResponse.json({ error: "unavailable", quote }, { status: 409 });
     }
-
-    // 1. Υπολογισμός αξίας προϊόντων σε cents
-    const productsAmount = items.reduce((acc: number, item: any) => {
-      return acc + Math.round(Number(item.price) * 100) * (Number(item.quantity) || 1);
-    }, 0);
-
-    // 2. Υπολογισμός Μεταφορικών (Τιμές με ΦΠΑ 24%)
-    let shippingCost = 0;
-    const weightInKg = (totalWeight || 0) / 1000;
-
-    if (productsAmount < 10000) { // Δωρεάν αν subtotal > 100€ (ισχύει για Ελλάδα)
-      
-      const zone1 = ['AT','BE','BG','FR','DE','GE','GB','HU','UA','PL','RO','RS','SE','LT','MK','FI','IT','ES','NL','AL','CY'];
-      const zone2 = ['RU','IL','TR','EG'];
-      const zone3 = ['US','CA','AU','JP','NZ','ZA'];
-
-      if (country === 'GR') {
-        // Ελλάδα: Σταθερό 5€ μέχρι 2kg, μετά +1.5€ ανά κιλό
-        shippingCost = weightInKg <= 2 ? 500 : 500 + Math.ceil(weightInKg - 2) * 150;
-      } 
-      else if (zone1.includes(country)) {
-        // Ζώνη 1 (Ευρώπη): π.χ. 0.5kg=12€, 1kg=16€, 2kg=25€, μετά +4€ ανά κιλό
-        if (weightInKg <= 0.5) shippingCost = 1200;
-        else if (weightInKg <= 1) shippingCost = 1600;
-        else if (weightInKg <= 2) shippingCost = 2500;
-        else shippingCost = 2500 + Math.ceil(weightInKg - 2) * 400;
-      }
-      else if (zone3.includes(country) || zone2.includes(country)) {
-        // Ζώνη 3 (ΗΠΑ/Κόσμος): π.χ. 0.5kg=18€, 1kg=28€, 2kg=42€, μετά +8€ ανά κιλό
-        if (weightInKg <= 0.5) shippingCost = 1800;
-        else if (weightInKg <= 1) shippingCost = 2800;
-        else if (weightInKg <= 2) shippingCost = 4200;
-        else shippingCost = 4200 + Math.ceil(weightInKg - 2) * 800;
-      }
-      else {
-        shippingCost = 1500; // Default
-      }
+    if (quote.shipping == null) {
+      return NextResponse.json({ error: "noShipping" }, { status: 400 });
     }
+    if (quote.total < 0.5) return NextResponse.json({ error: "invalidAmount" }, { status: 400 });
 
-    // Ειδική εξαίρεση: Αν είναι εξωτερικό, χρεώνουμε πάντα μεταφορικά (προαιρετικό)
-    if (country !== 'GR' && shippingCost === 0) {
-       shippingCost = 1500; 
-    }
+    // Αν ο πελάτης είναι συνδεδεμένος, η παραγγελία μπαίνει στον λογαριασμό του
+    const account = await getCurrentCustomer();
 
-    const finalAmount = productsAmount + shippingCost;
+    const created = await createPendingOrder({
+      customer,
+      quote,
+      countryCode,
+      countryName: countryName(country.code, "el"),
+      locale,
+      customerId: account?._id,
+    });
+    orderId = created.orderId;
 
-    const paymentIntent = await stripe.paymentIntents.create({
-      amount: finalAmount,
+    const pi = await getStripe().paymentIntents.create({
+      amount: toCents(quote.total),
       currency: "eur",
       automatic_payment_methods: { enabled: true },
+      receipt_email: customer.email,
+      description: `Παραγγελία ${created.orderNumber}`,
       metadata: {
-        country: country,
-        weight_grams: totalWeight?.toString() || "0",
-        shipping: `${(shippingCost / 100).toFixed(2)}€`
+        orderId: created.orderId,
+        orderNumber: created.orderNumber,
+        country: countryCode,
+        weight_grams: String(quote.totalWeight),
+        shipping: quote.shipping.toFixed(2),
+      },
+      shipping: {
+        name: `${customer.firstName} ${customer.lastName}`,
+        phone: customer.phone,
+        address: { line1: customer.address, city: customer.city, postal_code: customer.zip, country: countryCode },
       },
     });
+    await attachPaymentIntent(created.orderId, pi.id);
 
-    return NextResponse.json({ 
-      clientSecret: paymentIntent.client_secret,
-      amount: finalAmount / 100 
-    });
-
-  } catch (error: any) {
-    console.error("Stripe Error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ clientSecret: pi.client_secret, orderNumber: created.orderNumber, total: quote.total });
+  } catch (err) {
+    console.error("checkout error:", err);
+    if (orderId) await deleteOrder(orderId);
+    return NextResponse.json({ error: "paymentStart" }, { status: 500 });
   }
 }

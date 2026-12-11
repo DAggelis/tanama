@@ -1,12 +1,13 @@
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactCompiler: true,
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
+  poweredByHeader: false,
+  // Τα λάθη TypeScript ΔΕΝ αγνοούνται: αν κάτι σπάσει, το build σταματά
+  // πριν ανέβει χαλασμένη έκδοση στο Vercel.
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

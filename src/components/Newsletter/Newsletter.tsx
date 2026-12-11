@@ -1,30 +1,31 @@
 "use client";
-import React, { useState } from 'react';
-import styles from './Newsletter.module.css';
+
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+import styles from "./Newsletter.module.css";
 
 export default function Newsletter() {
-  const [email, setEmail] = useState('');
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const t = useTranslations("Newsletter");
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatus('loading');
-
+    setStatus("loading");
     try {
-      const res = await fetch('/api/newsletter', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });
-
       if (res.ok) {
-        setStatus('success');
-        setEmail('');
+        setStatus("success");
+        setEmail("");
       } else {
-        setStatus('error');
+        setStatus("error");
       }
-    } catch (err) {
-      setStatus('error');
+    } catch {
+      setStatus("error");
     }
   };
 
@@ -32,36 +33,27 @@ export default function Newsletter() {
     <section className={styles.section}>
       <div className={styles.overlay}>
         <div className={styles.content}>
-          <h2 className={styles.title}>Γινετε μελος της κοινοτητας μας</h2>
-          <p className={styles.subtitle}>
-            Εγγραφείτε για να μαθαίνετε πρώτοι για νέα έργα και προσφορές.
-          </p>
-          
+          <h2 className={styles.title}>{t("title")}</h2>
+          <p className={styles.subtitle}>{t("subtitle")}</p>
+
           <form className={styles.form} onSubmit={handleSubmit}>
-            <input 
-              type="email" 
-              placeholder="Το E-mail σας" 
+            <input
+              type="email"
+              placeholder={t("placeholder")}
+              aria-label={t("placeholder")}
               className={styles.input}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              required 
-              disabled={status === 'loading' || status === 'success'}
+              required
+              disabled={status === "loading" || status === "success"}
             />
-            <button 
-              type="submit" 
-              className={styles.button}
-              disabled={status === 'loading' || status === 'success'}
-            >
-              {status === 'loading' ? 'ΠΕΡΙΜΕΝΕΤΕ...' : 'ΕΓΓΡΑΦΗ'}
+            <button type="submit" className={styles.button} disabled={status === "loading" || status === "success"}>
+              {status === "loading" ? t("wait") : t("submit")}
             </button>
           </form>
 
-          {status === 'success' && (
-            <p className={styles.successMsg}>Ευχαριστούμε! Η εγγραφή σας ολοκληρώθηκε.</p>
-          )}
-          {status === 'error' && (
-            <p className={styles.errorMsg}>Παρουσιάστηκε πρόβλημα. Δοκιμάστε ξανά.</p>
-          )}
+          {status === "success" && <p className={styles.successMsg}>{t("success")}</p>}
+          {status === "error" && <p className={styles.errorMsg}>{t("error")}</p>}
         </div>
       </div>
     </section>

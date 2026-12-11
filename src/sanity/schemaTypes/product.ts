@@ -12,6 +12,12 @@ export const product = defineType({
       type: 'string', 
       validation: (Rule) => Rule.required() 
     }),
+    defineField({
+      name: 'nameEn',
+      title: 'Όνομα Προϊόντος (English)',
+      type: 'string',
+      description: 'Για την αγγλική έκδοση. Αν μείνει κενό, εμφανίζεται το ελληνικό όνομα.',
+    }),
     defineField({ 
       name: 'slug', 
       title: 'URL Slug', 
@@ -43,10 +49,22 @@ export const product = defineType({
       rows: 3,
     }),
     defineField({
+      name: 'shortDescriptionEn',
+      title: 'Σύντομη Περιγραφή (English)',
+      type: 'text',
+      rows: 3,
+    }),
+    defineField({
       name: 'longDescription',
       title: 'Κύρια Περιγραφή',
       type: 'array', 
       of: [{ type: 'block' }] 
+    }),
+    defineField({
+      name: 'longDescriptionEn',
+      title: 'Κύρια Περιγραφή (English)',
+      type: 'array',
+      of: [{ type: 'block' }],
     }),
 
     // --- ΚΑΤΗΓΟΡΙΟΠΟΙΗΣΗ ---
@@ -122,6 +140,7 @@ export const product = defineType({
         name: 'variant',
         fields: [
           { name: 'variantTitle', title: 'Τίτλος Παραλλαγής', type: 'string' },
+          { name: 'variantTitleEn', title: 'Τίτλος Παραλλαγής (English)', type: 'string' },
           { name: 'variantSku', title: 'SKU Παραλλαγής', type: 'string' },
           { name: 'variantPrice', title: 'Τιμή Παραλλαγής (€)', type: 'number' },
           { name: 'variantWeight', title: 'Βάρος (gr)', type: 'number' },
@@ -136,7 +155,14 @@ export const product = defineType({
           }
         }
       }]
-    })
+    }),
+    defineField({
+      name: 'translateRequestedAt',
+      title: 'Αίτημα μετάφρασης',
+      type: 'datetime',
+      hidden: true,
+      readOnly: true,
+    }),
   ],
   preview: {
     select: {

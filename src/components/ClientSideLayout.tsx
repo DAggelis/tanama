@@ -1,43 +1,20 @@
-"use client";
-
-import React, { useState, useEffect } from 'react';
-import Navbar from "@/components/Navbar/Navbar"; 
-import MobileNavbar from "@/components/Navbar/MobileNavbar"; 
-import Header from "@/components/Header/Header"; 
+import Navbar from "@/components/Navbar/Navbar";
+import MobileNavbar from "@/components/Navbar/MobileNavbar";
+import Header from "@/components/Header/Header";
 import Footer from "@/components/Footer/Footer";
+import type { CategoryNode } from "@/lib/types";
 
-export default function ClientSideLayout({ children }: { children: React.ReactNode }) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return <div style={{ opacity: 0 }}>{children}</div>;
-  }
-
+// Η εμφάνιση (desktop ή κινητό) ελέγχεται από τα CSS των components,
+// οπότε η σελίδα αποδίδεται κανονικά από τον server χωρίς «κρυφό» πρώτο render.
+export default function ClientSideLayout({ children, categories }: { children: React.ReactNode; categories: CategoryNode[] }) {
   return (
-    <div className="layout-container" style={{ display: 'flex', minHeight: '100vh' }}>
-      <div className="desktop-only">
-        <Navbar />
-      </div>
+    <div className="layout-container" style={{ display: "flex", minHeight: "100vh" }}>
+      <Navbar categories={categories} />
 
-      <div className="main-wrapper" style={{ 
-        display: 'flex', 
-        flexDirection: 'column', 
-        flex: 1, 
-        width: '100%' 
-      }}>
-        <div className="desktop-only">
-          <Header />
-        </div>
-        <div className="mobile-only">
-          <MobileNavbar />
-        </div>
-        <main style={{ flex: 1 }}>
-          {children}
-        </main>
+      <div className="main-wrapper" style={{ display: "flex", flexDirection: "column", flex: 1, width: "100%" }}>
+        <Header />
+        <MobileNavbar categories={categories} />
+        <main style={{ flex: 1 }}>{children}</main>
         <Footer />
       </div>
     </div>
